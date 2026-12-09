@@ -1,2 +1,61 @@
 # testnet-token
-A 6-digit ERC-20 token used on Filecoin Calibration testnet instead of AXL USDC
+
+Fil Forge Test Token (FFTT) is a 6-decimal ERC-20 token for the Filecoin Calibration testnet. It replaces axlUSDC there, which is no longer bridged to Calibration. FFTT matches axlUSDC on 6 decimals and EIP-2612 `permit`, so payer wallets can fund Filecoin Pay with either `deposit` or `depositWithPermit`.
+
+FFTT has no value. Anyone can mint up to 10,000 FFTT per call. The contract has no owner, no admin and no upgrade path.
+
+## Deployment
+
+| Network | Address |
+| --- | --- |
+| Filecoin Calibration (314159) | not deployed yet |
+
+## Fund a wallet
+
+Mint 10,000 FFTT (the per-call maximum, `10000000000` in base units) to any address:
+
+```bash
+cast send <FFTT_ADDRESS> "mint(address,uint256)" <PAYER_ADDRESS> 10000000000 --rpc-url https://api.calibration.node.glif.io/rpc/v1 --account <KEYSTORE_ACCOUNT>
+```
+
+Any Calibration account with a little tFIL for gas can send this transaction. Get tFIL from the Calibration faucet.
+
+## Development
+
+Requires [Foundry](https://getfoundry.sh). Dependencies are git submodules:
+
+```bash
+git submodule update --init --recursive
+```
+
+```bash
+forge build
+```
+
+```bash
+forge test
+```
+
+The contract compiles for the `cancun` EVM version. Filecoin's EVM supports PUSH0, MCOPY and TSTORE ([FIP-0054](https://fips.filecoin.io/FIPS/fip-0054.html), [FIP-0094](https://github.com/filecoin-project/FIPs/blob/master/FIPS/fip-0094.md), [FIP-0097](https://github.com/filecoin-project/FIPs/blob/master/FIPS/fip-0097.md)), and OpenZeppelin's `ERC20Permit` uses MCOPY. OpenZeppelin is pinned to v5.7.0. v5.8 targets the Osaka EVM version, which Filecoin has not been confirmed to support.
+
+## Deploy
+
+Import a throwaway deployer key into an encrypted Foundry keystore and fund it with tFIL. The deployer has no privileges after deployment.
+
+```bash
+cast wallet import fftt-deployer --interactive
+```
+
+```bash
+forge script script/Deploy.s.sol --rpc-url calibration --account fftt-deployer --broadcast --skip-simulation
+```
+
+Verify the source on Sourcify and Blockscout:
+
+```bash
+forge verify-contract <FFTT_ADDRESS> src/FilForgeTestToken.sol:FilForgeTestToken --chain 314159 --verifier sourcify
+```
+
+```bash
+forge verify-contract <FFTT_ADDRESS> src/FilForgeTestToken.sol:FilForgeTestToken --chain 314159 --verifier blockscout --verifier-url https://filecoin-testnet.blockscout.com/api/
+```
