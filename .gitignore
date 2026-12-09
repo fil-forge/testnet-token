@@ -13,3 +13,9 @@ states/
 # Optional
 .env
 .env.local
+
+# Foundry
+cache/
+out/
+broadcast/*/31337/
+broadcast/**/run-[0-9]*.json
