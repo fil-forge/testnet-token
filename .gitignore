@@ -18,3 +18,4 @@ states/
 cache/
 out/
 broadcast/*/31337/
+broadcast/**/run-[0-9]*.json

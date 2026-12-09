@@ -10,16 +10,16 @@ and no upgrade path.
 
 ## Deployment
 
-| Network                       | Address          |
-| ----------------------------- | ---------------- |
-| Filecoin Calibration (314159) | not deployed yet |
+| Network                       | Address                                                                                                                                |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Filecoin Calibration (314159) | [`0xCaBab4e06A411c374d7BCFC8DF0f84D87f5c0d13`](https://filecoin-testnet.blockscout.com/address/0xCaBab4e06A411c374d7BCFC8DF0f84D87f5c0d13) |
 
 ## Fund a wallet
 
 Mint 10,000 FFTT (the per-call maximum, `10000000000` in base units) to any address:
 
 ```bash
-cast send <FFTT_ADDRESS> "mint(address,uint256)" <PAYER_ADDRESS> 10000000000 --rpc-url https://api.calibration.node.glif.io/rpc/v1 --account <KEYSTORE_ACCOUNT>
+cast send 0xCaBab4e06A411c374d7BCFC8DF0f84D87f5c0d13 "mint(address,uint256)" <PAYER_ADDRESS> 10000000000 --rpc-url https://api.calibration.node.glif.io/rpc/v1 --account <KEYSTORE_ACCOUNT>
 ```
 
 Any Calibration account with a little tFIL for gas can send this transaction. Get tFIL from the Calibration faucet.
@@ -51,23 +51,31 @@ encrypted Foundry keystore, so the key never appears on screen. It prints only t
 cast wallet new ~/.foundry/keystores fftt-deployer
 ```
 
-Fund that address with tFIL from the Calibration faucet. The deployer has no privileges after
-deployment. To print the address again:
+Fund that address with tFIL from a Calibration faucet such as
+https://faucet.calibnet.chainsafe-fil.io. The deployer has no privileges after deployment. To print
+the address again:
 
 ```bash
 cast wallet address --account fftt-deployer
 ```
 
+Deploy:
+
 ```bash
 forge script script/Deploy.s.sol --rpc-url calibration --account fftt-deployer --broadcast --skip-simulation
 ```
 
+An unfunded deployer fails with `gas required exceeds allowance (0)`. Foundry also warns that
+EIP-3855 is not supported on chain 314159; ignore it, Filecoin's EVM supports PUSH0 since FIP-0054.
+The script records the deployment in `broadcast/Deploy.s.sol/314159/run-latest.json`. Commit that
+file and update the address table above.
+
 Verify the source on Sourcify and Blockscout:
 
 ```bash
-forge verify-contract <FFTT_ADDRESS> src/FilForgeTestToken.sol:FilForgeTestToken --chain 314159 --verifier sourcify
+forge verify-contract 0xCaBab4e06A411c374d7BCFC8DF0f84D87f5c0d13 src/FilForgeTestToken.sol:FilForgeTestToken --chain 314159 --verifier sourcify
 ```
 
 ```bash
-forge verify-contract <FFTT_ADDRESS> src/FilForgeTestToken.sol:FilForgeTestToken --chain 314159 --verifier blockscout --verifier-url https://filecoin-testnet.blockscout.com/api/
+forge verify-contract 0xCaBab4e06A411c374d7BCFC8DF0f84D87f5c0d13 src/FilForgeTestToken.sol:FilForgeTestToken --chain 314159 --verifier blockscout --verifier-url https://filecoin-testnet.blockscout.com/api/
 ```
