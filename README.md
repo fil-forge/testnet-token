@@ -1,13 +1,17 @@
 # testnet-token
 
-Fil Forge Test Token (FFTT) is a 6-decimal ERC-20 token for the Filecoin Calibration testnet. It replaces axlUSDC there, which is no longer bridged to Calibration. FFTT matches axlUSDC on 6 decimals and EIP-2612 `permit`, so payer wallets can fund Filecoin Pay with either `deposit` or `depositWithPermit`.
+Fil Forge Test Token (FFTT) is a 6-decimal ERC-20 token for the Filecoin Calibration testnet. We use
+it for Fil Forge non-prod deployments as a replacement for axlUSDC, because axlUSDC is not actively
+bridged to calibnet. FFTT matches axlUSDC on 6 decimals and EIP-2612 `permit`, so payer wallets can
+fund Filecoin Pay with either `deposit` or `depositWithPermit`.
 
-FFTT has no value. Anyone can mint up to 10,000 FFTT per call. The contract has no owner, no admin and no upgrade path.
+FFTT has no value. Anyone can mint up to 10,000 FFTT per call. The contract has no owner, no admin
+and no upgrade path.
 
 ## Deployment
 
-| Network | Address |
-| --- | --- |
+| Network                       | Address          |
+| ----------------------------- | ---------------- |
 | Filecoin Calibration (314159) | not deployed yet |
 
 ## Fund a wallet
@@ -40,10 +44,18 @@ The contract compiles for the `cancun` EVM version. Filecoin's EVM supports PUSH
 
 ## Deploy
 
-Import a throwaway deployer key into an encrypted Foundry keystore and fund it with tFIL. The deployer has no privileges after deployment.
+Create a throwaway deployer account. `cast` generates the key and writes it straight into an
+encrypted Foundry keystore, so the key never appears on screen. It prints only the address:
 
 ```bash
-cast wallet import fftt-deployer --interactive
+cast wallet new ~/.foundry/keystores fftt-deployer
+```
+
+Fund that address with tFIL from the Calibration faucet. The deployer has no privileges after
+deployment. To print the address again:
+
+```bash
+cast wallet address --account fftt-deployer
 ```
 
 ```bash
